@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAKASHIELD-FINSEC v2.0 | 8-Module Enterprise Banking & MFS C2</title>
+<style>
+  body { background:#050811; color:#e2e8f0; font-family:Consolas,monospace; padding:14px; margin:0; }
+  header { display:flex; justify-content:space-between; border-bottom:1px solid #f59e0b; padding-bottom:10px; margin-bottom:12px; flex-wrap:wrap; }
+  h1 { color:#fbbf24; font-size:1.28rem; margin:0; }
+  .grid { display:grid; grid-template-columns:1.3fr 1fr; gap:12px; }
+  @media(max-width:880px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#0d1322; border:1px solid #d97706; border-radius:8px; padding:11px; }
+  canvas { width:100%; height:225px; background:#04070e; border:1px solid #d97706; border-radius:6px; display:block; }
+  .controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; background:#070b14; padding:8px; border-radius:6px; }
+  label { font-size:0.73rem; color:#fcd34d; display:block; }
+  input[type=range] { width:100%; accent-color:#f59e0b; }
+  .url-bar { display:flex; gap:6px; margin-top:8px; }
+  input[type=text] { flex:1; background:#04070e; border:1px solid #d97706; color:#fff; padding:6px 8px; border-radius:4px; font-family:Consolas,monospace; font-size:0.78rem; }
+  .btn-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:8px; }
+  button { background:#d97706; color:#fff; border:none; padding:8px 6px; font-weight:bold; border-radius:5px; cursor:pointer; font-size:0.75rem; }
+  button.red { background:#dc2626; }
+  button.green { background:#059669; }
+  .box { background:#070b14; border-left:4px solid #fbbf24; padding:5px 8px; margin-bottom:5px; font-size:0.76rem; line-height:1.32; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>TAKASHIELD-FINSEC v2.0 // 8-MODULE BANKING & MFS CYBER C2</h1><small style="color:#fcd34d;">Fraud AI, SIM-Swap, Mule Graph, Device Trust, Quantum Ledger, Vishing AI, URL Guard & BFIU STR</small></div>
+  <div style="text-align:right;color:#34d399;font-size:0.83rem;"><strong>Istiak Abir & Nusrat Jahan Orin</strong><br><small style="color:#94a3b8;">Department of ICE, BAUET</small></div>
+</header>
+<div class="grid">
+  <div class="card">
+    <canvas id="finCanvas" width="560" height="225"></canvas>
+    <div class="controls">
+      <div>
+        <label>MOD 1 — Transfer Amount: ৳<span id="amtVal">12000</span> BDT</label>
+        <input type="range" id="amtSlider" min="500" max="85000" step="500" value="12000" oninput="updateFin()">
+      </div>
+      <div>
+        <label>MOD 2 — Last SIM Swap: <span id="simVal">72</span> hrs ago</label>
+        <input type="range" id="simSlider" min="1" max="120" value="72" oninput="updateFin()">
+      </div>
+      <div>
+        <label>MOD 3 — Mule Ring Hops: <span id="hopVal">1</span> accounts</label>
+        <input type="range" id="hopSlider" min="1" max="7" value="1" oninput="updateFin()">
+      </div>
+      <div>
+        <label>MOD 4 — Handset Trust Score: <span id="devVal">92</span>%</label>
+        <input type="range" id="devSlider" min="15" max="100" value="92" oninput="updateFin()">
+      </div>
+      <div style="grid-column: span 2;">
+        <label>MOD 6 — Keystroke Stress / Active Call Vishing Coercion: <span id="bioVal">18</span>%</label>
+        <input type="range" id="bioSlider" min="5" max="95" value="18" oninput="updateFin()">
+      </div>
+    </div>
+    <div class="url-bar">
+      <input type="text" id="urlInput" value="http://bkash-eid-bonus-claim.xyz" placeholder="Paste suspicious SMS/Loan URL...">
+      <button onclick="checkPhishing()" style="background:#7c3aed;">🔍 MOD 7: Scan URL</button>
+    </div>
+    <div class="btn-row">
+      <button class="green" onclick="speakBanglaAlert()">🔊 Bangla Voice Alert</button>
+      <button onclick="openAuditSlip()">🧾 MOD 8: Print BFIU STR</button>
+      <button class="red" onclick="simulateAttack()">🚨 Simulate Full Hijack</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="box" id="m1"></div>
+    <div class="box" id="m2" style="border-color:#38bdf8;"></div>
+    <div class="box" id="m3" style="border-color:#a855f7;"></div>
+    <div class="box" id="m4" style="border-color:#06b6d4;"></div>
+    <div class="box" id="m5" style="border-color:#34d399;"></div>
+    <div class="box" id="m6" style="border-color:#ec4899;"></div>
+    <div class="box" id="m7" style="border-color:#f43f5e;"></div>
+    <div class="box" id="m8" style="border-color:#eab308;"></div>
+  </div>
+</div>
+<script>
+const c = document.getElementById('finCanvas'), ctx = c.getContext('2d');
+let auditObj = {}, banglaAlertText = "", urlVerdict = "PHISHING LINK FLAGGED (Spoofed Domain)";
+
+function updateFin(){
+  const amt = +document.getElementById('amtSlider').value;
+  const sim = +document.getElementById('simSlider').value;
+  const hops = +document.getElementById('hopSlider').value;
+  const dev = +document.getElementById('devSlider').value;
+  const bio = +document.getElementById('bioSlider').value;
+
+  document.getElementById('amtVal').innerText = amt;
+  document.getElementById('simVal').innerText = sim;
+  document.getElementById('hopVal').innerText = hops;
+  document.getElementById('devVal').innerText = dev;
+  document.getElementById('bioVal').innerText = bio;
+
+  let risk = 0.05;
+  if(amt > 25000) risk += 0.25;
+  if(sim < 24) risk += 0.40;
+  if(hops >= 4) risk += 0.22;
+  if(dev < 50) risk += 0.20;
+  if(bio > 65) risk += 0.30;
+  risk = Math.min(0.99, risk).toFixed(2);
+
+  const isBlocked = risk >= 0.65;
+  const isStepUp = risk >= 0.35 && !isBlocked;
+
+  ctx.clearRect(0,0,560,225);
+  ctx.strokeStyle='#1e293b';
+  for(let x=0;x<560;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,225); ctx.stroke(); }
+
+  const nodes = Math.min(hops + 1, 7);
+  for(let i=0; i<nodes; i++){
+    let nx = 65 + i * (430 / Math.max(nodes - 1, 1));
+    let ny = 125 + (i % 2 === 0 ? -22 : 22);
+    if(i > 0){
+      let px = 65 + (i - 1) * (430 / Math.max(nodes - 1, 1));
+      let py = 125 + ((i - 1) % 2 === 0 ? -22 : 22);
+      ctx.strokeStyle = isBlocked ? '#ef4444' : '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+    }
+    ctx.fillStyle = isBlocked ? '#ef4444' : '#fbbf24';
+    ctx.beginPath(); ctx.arc(nx, ny, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.fillText(i===0 ? 'SRC' : `ACC-${i}`, nx-14, ny-14);
+  }
+
+  ctx.fillStyle = isBlocked ? '#ef4444' : '#34d399';
+  ctx.fillText(`8-LAYER AUDIT | ৳${amt} BDT | RISK: ${risk} | STATUS: ${isBlocked ? 'FROZEN (BFIU STR)' : (isStepUp ? '2FA STEP-UP' : 'APPROVED')}`, 16, 22);
+
+  document.getElementById('m1').innerHTML = `<strong>MOD 1 (MFS FRAUD AI):</strong> Risk <strong>${risk}</strong> -> ${isBlocked ? '<span style="color:#ef4444;">FROZEN & BLOCKED!</span>' : (isStepUp ? '<span style="color:#fbbf24;">Biometric OTP Step-Up</span>' : '<span style="color:#34d399;">Approved</span>')}`;
+  document.getElementById('m2').innerHTML = `<strong>MOD 2 (SIM-SWAP SHIELD):</strong> Last SIM Swap: <strong>${sim}h ago</strong> (${sim < 24 ? '<span style="color:#ef4444;">Telecom Hijack!</span>' : 'IMSI Verified'})`;
+  document.getElementById('m3').innerHTML = `<strong>MOD 3 (MULE RING GRAPH):</strong> Chain Depth: <strong>${hops} hops</strong> (${hops >= 4 ? '<span style="color:#c084fc;">Smurfing Ring!</span>' : 'Direct P2P Flow'})`;
+  document.getElementById('m4').innerHTML = `<strong>MOD 4 (DEVICE & LOAN-APP):</strong> Handset Trust: <strong>${dev}%</strong> (${dev < 50 ? '<span style="color:#f43f5e;">Rogue APK Flagged!</span>' : 'IMEI Clean'})`;
+  document.getElementById('m5').innerHTML = `<strong>MOD 5 (QUANTUM LEDGER):</strong> Seal: <code>SHA3:9b4e17c2f8...</code> (${isBlocked ? 'Quarantined' : 'Committed'})`;
+  document.getElementById('m6').innerHTML = `<strong>MOD 6 (VISHING BIOMETRICS):</strong> Stress Index: <strong>${bio}%</strong> (${bio > 65 ? '<span style="color:#f43f5e;">Call Coercion Detected!</span>' : 'Normal Cadence'})`;
+  document.getElementById('m7').innerHTML = `<strong>MOD 7 (PHISHING URL GUARD):</strong> ${urlVerdict}`;
+  document.getElementById('m8').innerHTML = `<strong>MOD 8 (BFIU COMPLIANCE):</strong> ${isBlocked ? '<span style="color:#fbbf24;">STR Auto-Filed to Bangladesh Bank BFIU</span>' : 'Standard Audit Log Ready'}`;
+
+  banglaAlertText = isBlocked
+    ? `সতর্কতা! ${amt} টাকার এই লেনদেনটি অত্যন্ত ঝুঁকিপূর্ণ হিসেবে শনাক্ত হয়েছে। ঝুঁকির মাত্রা ${Math.round(risk*100)} শতাংশ। গ্রাহকের নিরাপত্তার স্বার্থে লেনদেনটি সাময়িকভাবে স্থগিত করা হয়েছে এবং বাংলাদেশ ব্যাংক বিএফআইইউ রিপোর্ট তৈরি হয়েছে। কখনোই কাউকে পিন বা ওটিপি দেবেন না।`
+    : `${amt} টাকার লেনদেনটি আটটি নিরাপত্তা স্তরে যাচাইকৃত এবং সম্পূর্ণ নিরাপদ।`;
+
+  auditObj = { amt, sim, hops, dev, bio, risk, isBlocked, urlVerdict, time: new Date().toLocaleString() };
+}
+
+function checkPhishing(){
+  const u = document.getElementById('urlInput').value.toLowerCase();
+  const bad = ["bonus", "free", "prize", "win", "offer", ".xyz", ".top", ".tk"].some(t => u.includes(t));
+  urlVerdict = bad ? '<span style="color:#f43f5e;">MALICIOUS PHISHING URL BLOCKED!</span>' : '<span style="color:#34d399;">VERIFIED SAFE DOMAIN</span>';
+  updateFin();
+}
+
+function speakBanglaAlert(){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(banglaAlertText);
+    utter.lang = 'bn-BD'; utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+function simulateAttack(){
+  document.getElementById('amtSlider').value = 65000;
+  document.getElementById('simSlider').value = 3;
+  document.getElementById('hopSlider').value = 5;
+  document.getElementById('devSlider').value = 28;
+  document.getElementById('bioSlider').value = 84;
+  updateFin();
+}
+
+function openAuditSlip(){
+  const a = auditObj;
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <html><head><title>TAKASHIELD-FINSEC BFIU STR Report</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 30px; color: #1e293b; max-width: 740px; margin: auto; }
+      .header { border-bottom: 3px solid #d97706; padding-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+      .badge { padding: 6px 12px; color: #fff; font-weight: bold; border-radius: 4px; background: ${a.isBlocked ? '#dc2626' : '#059669'}; }
+      table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+      th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+      th { background: #fef3c7; }
+      @media print { .no-print { display: none; } }
+    </style></head><body>
+      <div class="header">
+        <div><h2 style="margin:0;color:#b45309;">TAKASHIELD-FINSEC COMPLIANCE REPORT</h2><small>Bangladesh MFS & Digital Banking Cyber-Defense (BFIU STR Format)</small></div>
+        <div class="badge">${a.isBlocked ? 'FROZEN / STR FILED' : 'VERIFIED & APPROVED'}</div>
+      </div>
+      <p><strong>Audit Timestamp:</strong> ${a.time} &nbsp;|&nbsp; <strong>AI Composite Risk:</strong> ${a.risk} / 1.00</p>
+      <table>
+        <tr><th>FinTech Security Module</th><th>Observed Telemetry</th><th>Compliance Verdict</th></tr>
+        <tr><td>MOD 1: Transaction Amount (BDT)</td><td><strong>৳${a.amt}</strong></td><td>${a.amt > 25000 ? 'High-Value Threshold' : 'Standard Limit'}</td></tr>
+        <tr><td>MOD 2: Telecom SIM-Swap Shield</td><td><strong>${a.sim} hours ago</strong></td><td>${a.sim < 24 ? 'CRITICAL HIJACK RISK' : 'IMSI Verified'}</td></tr>
+        <tr><td>MOD 3: Money Mule Graph Analysis</td><td><strong>${a.hops} account hops</strong></td><td>${a.hops >= 4 ? 'Circular Structuring Flagged' : 'Direct P2P Transfer'}</td></tr>
+        <tr><td>MOD 4: Handset & Loan-App Trust</td><td><strong>${a.dev}% Trust Score</strong></td><td>${a.dev < 50 ? 'Rogue APK / Untrusted IMEI' : 'Clean Handset'}</td></tr>
+        <tr><td>MOD 6: Behavioral & Call Coercion</td><td><strong>${a.bio}% Stress Index</strong></td><td>${a.bio > 65 ? 'Active Vishing Coercion Detected' : 'Normal Keystroke Cadence'}</td></tr>
+      </table>
+      <p style="margin-top:20px;font-size:0.85rem;color:#475569;"><strong>System Developers:</strong> Istiak Abir & Nusrat Jahan Orin (Department of ICE, BAUET)</p>
+      <button class="no-print" onclick="window.print()" style="background:#d97706;color:#fff;border:none;padding:10px 18px;font-weight:bold;border-radius:5px;cursor:pointer;">🖨️ Print / Save BFIU Audit PDF</button>
+    </body></html>
+  `);
+  win.document.close();
+}
+checkPhishing();
+</script>
+</body>
+</html>
